@@ -706,14 +706,15 @@
     var pctEl = $('#loaderPct');
     var stageEl = $('#loaderStage');
 
-    var MIN_MS = reduceMotion ? 300 : 1100;   // long enough to read
+    var MIN_MS = reduceMotion ? 300 : 1900;   // long enough for the charge-up to read
     var MAX_MS = 5000;                        // never hold the page hostage
     var CREEP_MS = 2600;                      // keeps the number alive meanwhile
+    var STRIKE_MS = 900;                      // lightning strike before the sheet lifts
     var startedAt = Date.now();
     var finished = false;
 
     var STAGES = [
-      [0, 'Setting the type'],
+      [0, 'Powering on'],
       [30, 'Loading the work'],
       [62, 'Fetching screenshots'],
       [88, 'Almost there'],
@@ -770,7 +771,7 @@
     }
 
     function paint(p) {
-      if (fillEl) fillEl.style.setProperty('--p', p + '%');
+      if (fillEl) fillEl.parentNode.style.setProperty('--p', p + '%'); // read by the fill and the energy edge
       if (ruleEl) ruleEl.style.width = p + '%';
       if (pctEl) pctEl.textContent = p < 10 ? '0' + p : String(p);
       if (stageEl) {
@@ -784,6 +785,13 @@
       finished = true;
 
       paint(100);
+
+      // Strike the bolt through the "O" first, then lift the sheet.
+      if (!reduceMotion) loader.classList.add('is-strike');
+      window.setTimeout(lift, reduceMotion ? 0 : STRIKE_MS);
+    }
+
+    function lift() {
       document.documentElement.classList.remove('is-loading');
       loader.classList.add('is-done');
 
@@ -801,7 +809,7 @@
 
       var elapsed = Date.now() - startedAt;
       var ceiling = Math.max(target, Math.min(92, elapsed / CREEP_MS * 92));
-      shown += (ceiling - shown) * 0.08;
+      shown += (ceiling - shown) * 0.04;
 
       if (shown > 99.4) shown = 99.4;
       paint(Math.round(shown));

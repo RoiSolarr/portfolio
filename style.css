@@ -1426,10 +1426,19 @@ section[id] {
 
 /* --------------------------------------------------------------------------
    13. LOADING SCREEN
-   The monogram fills with the accent from the bottom up as real assets
-   arrive, then the whole sheet is drawn upward to uncover the page.
+   The logo fills with neon energy from the bottom up as real assets
+   arrive, a lightning bolt strikes through the "O", then the whole sheet
+   is drawn upward to uncover the page.
    -------------------------------------------------------------------------- */
 .loader {
+  /* Always the dark neon panel the logo was drawn on, in light and dark theme. */
+  --bg: #14151b;
+  --fg: #e8eaf0;
+  --fg-40: rgba(232, 234, 240, 0.42);
+  --rule: rgba(232, 234, 240, 0.16);
+  --accent: #22d3ee;
+  --neon: #22d3ee;
+  --neon-2: #d946ef;
   position: fixed;
   inset: 0;
   z-index: 300;
@@ -1521,34 +1530,122 @@ html.is-loading {
 
 .loader__mark {
   position: relative;
-  display: inline-block;
+  display: block;
+  width: min(78vw, 640px, 73vh);
+  aspect-ratio: 1200 / 1017;
 }
 
 .loader__ghost,
 .loader__fill {
   display: block;
-  font-family: var(--sans);
-  font-weight: 800;
-  font-size: clamp(84px, 18vw, 216px);
-  letter-spacing: -0.06em;
-  line-height: 0.82;
+  width: 100%;
+  height: 100%;
 }
 
+/* The dim, grey logo that the energy fills. */
 .loader__ghost {
-  color: var(--fg);
-  opacity: 0.09;
+  filter: grayscale(1) brightness(0.32) contrast(1.1);
 }
 
-/* The fill is the same word laid exactly over the ghost and clipped from the
-   bottom, so progress reads as the letters filling up rather than as a bar. */
+/* The fill is the same logo laid exactly over the ghost and clipped from the
+   bottom, so progress reads as the colour charging up rather than as a bar. */
 .loader__fill {
   position: absolute;
   inset: 0;
-  color: var(--accent);
   clip-path: inset(calc(100% - var(--p, 0%)) 0 0 0);
   /* Short and linear: the easing already happens in the script, this only
      takes the stepping out of the rounded whole numbers. */
   transition: clip-path 0.2s linear;
+}
+
+/* Glowing front line that rides the top of the fill. */
+.loader__edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--p, 0%);
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--neon), var(--neon-2), transparent);
+  box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.7);
+  pointer-events: none;
+  transition: bottom 0.2s linear, opacity 0.15s ease;
+}
+
+.loader.is-strike .loader__edge {
+  opacity: 0;
+}
+
+/* Lightning strike: the bolt comes down onto the "O" (58% across, mid-height). */
+.loader__bolt {
+  position: absolute;
+  left: 58.1%;
+  bottom: 50%;
+  width: 15%;
+  aspect-ratio: 1 / 8;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.loader__bolt path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px var(--neon)) drop-shadow(0 0 18px var(--neon));
+}
+
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, #fff, #8be9ff 40%, transparent 75%);
+}
+
+.loader.is-strike .loader__bolt path {
+  animation: loaderBolt 0.6s ease-out forwards;
+}
+
+.loader.is-strike::after {
+  animation: loaderFlash 0.52s ease-out 0.14s;
+}
+
+.loader.is-strike .loader__centre {
+  animation: loaderShake 0.42s linear 0.14s;
+}
+
+.loader.is-strike .loader__mark {
+  animation: loaderGlow 0.75s ease-out 0.14s forwards;
+}
+
+@keyframes loaderBolt {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  25% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes loaderFlash {
+  0% { opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@keyframes loaderShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-9px, 5px); }
+  50% { transform: translate(8px, -6px); }
+  75% { transform: translate(-5px, 3px); }
+}
+
+@keyframes loaderGlow {
+  0% { filter: brightness(1); }
+  30% { filter: drop-shadow(0 0 28px var(--neon)) drop-shadow(0 0 56px var(--neon-2)) brightness(1.45); }
+  100% { filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.5)) brightness(1.08); }
 }
 
 .loader__track {
@@ -1562,7 +1659,7 @@ html.is-loading {
   display: block;
   width: 0;
   height: 2px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--neon), var(--neon-2));
   transition: width 0.2s linear;
 }
 

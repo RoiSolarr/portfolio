@@ -13,7 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="preload" as="image" href="assets/logo/roi-loader-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="style.css?v=22">
 
   <!-- Set the saved theme before first paint so the loading screen and the page
        never flash the wrong colour. -->
@@ -50,14 +51,16 @@
 
     <div class="loader__centre">
       <div class="loader__mark" aria-hidden="true">
-        <span class="loader__ghost">RVS</span>
-        <span class="loader__fill" id="loaderFill">RVS</span>
+        <img class="loader__ghost" src="assets/logo/roi-loader-logo.webp" alt="" width="1200" height="1017" decoding="async">
+        <img class="loader__fill" id="loaderFill" src="assets/logo/roi-loader-logo.webp" alt="" width="1200" height="1017" decoding="async">
+        <i class="loader__edge"></i>
+        <svg class="loader__bolt" viewBox="0 0 100 800" focusable="false"><path pathLength="1" d="M58 0 L38 220 L66 245 L30 500 L56 520 L42 800"/></svg>
       </div>
       <div class="loader__track"><i id="loaderRule"></i></div>
     </div>
 
     <div class="loader__row loader__row--foot">
-      <span class="loader__stage" id="loaderStage">Setting the type</span>
+      <span class="loader__stage" id="loaderStage">Powering on</span>
       <span class="loader__pct" id="loaderPct">00</span>
     </div>
   </div>
@@ -857,7 +860,7 @@
     <div class="lightbox__counter" id="lightboxCounter"></div>
   </div>
 
-  <script src="script.js?v=21"></script>
+  <script src="script.js?v=22"></script>
 </body>
 
 </html>
